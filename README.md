@@ -43,57 +43,32 @@ PROJECT_CONTEXT.md   Living single-source-of-truth for continuity/recovery
 Open the folder in **VS Code** or **Kiro**, then use its integrated terminal. The app runs fully
 on **mock data** with no API keys — add keys to `.env` later to switch any service to live.
 
-### Option A — Docker (recommended: one command) ⭐
-Requires Docker Desktop (with the WSL 2 backend on Windows). That's the only prerequisite —
-no Python, Node, or database to install.
+### Option A — npm (standard, recommended) ⭐
+Prerequisites on the machine: **Node.js 20+**, **Python 3.12**, **Git**. No database to install
+(it uses a local SQLite file). From the project root, open a terminal in VS Code / Kiro:
 
-1. Open the project folder in **VS Code** or **Kiro**.
-2. Make sure `.env` exists (first time only): in the terminal run `copy .env.example .env`.
-3. Start everything — pick either:
-   - **One click:** `Terminal → Run Task… → Run app (Docker)` (or press `Ctrl+Shift+B`), **or**
-   - **One command** in the terminal:
-     ```bash
-     docker compose up --build
-     ```
+```bash
+npm install     # installs the runner (one-time)
+npm run setup   # one-time: creates the Python venv, installs backend + frontend deps, seeds the DB
+npm run dev     # starts BOTH the API and the frontend in one terminal
+```
 
-Then open **http://localhost:3000** (API docs at **http://localhost:8000/docs**). Sign in with the
+Then open **http://localhost:3000** (API docs at **http://localhost:8000/docs**) and sign in with the
 seeded super admin **`admin@journeyjunction.app` / `Admin@12345`**, or register a new account.
 
-Compose starts PostgreSQL + Redis, runs the migrations and seed automatically, then the API, worker
-and frontend — all live-reload on code changes. Stop with `Ctrl+C` (or the **Stop app** task).
-Wipe the database for a fresh start with the **Reset database** task (`docker compose down -v`).
-The app runs on mock data by default; add keys to `.env` to make any service live.
+- `npm run dev` runs the FastAPI backend and the Next.js frontend together (labelled `[API]` / `[WEB]`),
+  both with live-reload. Stop both with **Ctrl+C**.
+- `npm test` runs the backend test suite.
+- The app runs on **mock data** by default; add API keys to `.env` to make any service live.
 
-### Option B — Manual, no Docker (SQLite, two terminals)
-No PostgreSQL needed — it uses a local SQLite file.
-
-**Terminal 1 — Backend** (PowerShell on Windows):
-```powershell
-cd backend
-python -m venv .venv                 # first time only
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt      # first time only
-$env:DATABASE_URL = "sqlite+aiosqlite:///./dev.db"
-$env:APP_ENV = "development"
-$env:CORS_ORIGINS = "http://localhost:3000"
-# one-time: create tables + seed reference data + a super admin
-$env:SUPERUSER_EMAIL = "admin@journeyjunction.app"
-$env:SUPERUSER_PASSWORD = "Admin@12345"
-python -m scripts.dev_seed
-# run the API (keep this terminal open)
-uvicorn app.main:app --reload --port 8000
+### Option B — Docker (one command, no Python/Node needed)
+Requires Docker Desktop (WSL 2 backend on Windows). First time, create `.env` with
+`copy .env.example .env`, then:
+```bash
+docker compose up --build
 ```
-(macOS/Linux: use `source .venv/bin/activate` and `export VAR=value` instead of `$env:`.)
-
-**Terminal 2 — Frontend:**
-```powershell
-cd frontend
-npm install                          # first time only
-$env:NEXT_PUBLIC_API_BASE_URL = "http://localhost:8000/api/v1"
-npm run dev
-```
-Open **http://localhost:3000** and sign in with the super admin above
-(`admin@journeyjunction.app` / `Admin@12345`), or register a new account.
+Or in VS Code / Kiro: `Terminal → Run Task… → Run app (Docker)`. This also starts PostgreSQL + Redis.
+Stop with `Ctrl+C`; wipe the DB with `docker compose down -v`.
 
 **Run the tests:**
 ```powershell

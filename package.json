@@ -1,0 +1,16 @@
+{
+  "name": "journey-junction",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Journey Junction — run the FastAPI backend and Next.js frontend together with npm.",
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "concurrently -k -n API,WEB -c cyan,green \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "node scripts/run-backend.mjs",
+    "dev:web": "npm --prefix frontend run dev",
+    "test": "node scripts/run-tests.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
