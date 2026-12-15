@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     )
 
     # ---- Brand / core ----
-    brand_name: str = Field(default="Journey Junction", alias="BRAND_NAME")
+    brand_name: str = Field(default="TripGenie AI", alias="BRAND_NAME")
     app_env: str = Field(default="development", alias="APP_ENV")
     debug: bool = Field(default=True, alias="DEBUG")
     api_v1_prefix: str = Field(default="/api/v1", alias="API_V1_PREFIX")

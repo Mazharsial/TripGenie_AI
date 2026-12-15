@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/Button";
 import { brand } from "@/lib/brand";
@@ -56,7 +56,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const SidebarInner = (
     <div className="flex h-full flex-col">
       <Link href="/dashboard" aria-label={brand.name} className="flex items-center px-5 py-4">
-        <Image src={brand.logo} alt={brand.name} width={150} height={38} className="h-8 w-auto" priority />
+        <BrandLogo size="sm" priority />
       </Link>
       <nav className="flex-1 space-y-1 px-3 py-2">
         {nav.map((n) => (

@@ -1,0 +1,114 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TripGenie AI mark">
+  <defs>
+    <!-- Deep midnight navy to ocean teal base -->
+    <linearGradient id="tg-bg" x1="36" y1="28" x2="476" y2="484" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0B1642"/>
+      <stop offset="0.48" stop-color="#154788"/>
+      <stop offset="1" stop-color="#14B5C9"/>
+    </linearGradient>
+
+    <!-- Futuristic AI violet-cyan ambient glow -->
+    <radialGradient id="tg-ai-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(390 120) rotate(135) scale(320)">
+      <stop offset="0" stop-color="#7C5CFC" stop-opacity="0.55"/>
+      <stop offset="0.45" stop-color="#3DDCEB" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#0B1642" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Bottom cyan bounce glow -->
+    <radialGradient id="tg-lamp-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(210 340) rotate(20) scale(190 130)">
+      <stop offset="0" stop-color="#3DDCEB" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#3DDCEB" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Glass rim highlight -->
+    <linearGradient id="tg-rim" x1="32" y1="32" x2="480" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.45"/>
+      <stop offset="0.5" stop-color="#8FE9F2" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#7C5CFC" stop-opacity="0.35"/>
+    </linearGradient>
+
+    <!-- Orbital route ring -->
+    <linearGradient id="tg-orbit" x1="90" y1="360" x2="420" y2="150" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3DDCEB" stop-opacity="0.1"/>
+      <stop offset="0.5" stop-color="#8FE9F2" stop-opacity="0.48"/>
+      <stop offset="1" stop-color="#C4B5FD" stop-opacity="0.55"/>
+    </linearGradient>
+
+    <!-- Genie lamp metallic-pearlescent gradient -->
+    <linearGradient id="tg-lamp" x1="130" y1="270" x2="295" y2="375" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#EAFBFF"/>
+      <stop offset="0.55" stop-color="#74E5F2"/>
+      <stop offset="1" stop-color="#1E95C0"/>
+    </linearGradient>
+
+    <!-- Magic swirl ribbon gradient -->
+    <linearGradient id="tg-swirl" x1="255" y1="325" x2="365" y2="165" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3DDCEB" stop-opacity="0.95"/>
+      <stop offset="0.55" stop-color="#9B87FF" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.95"/>
+    </linearGradient>
+
+    <!-- Jet wing gradients for 3D faceted look -->
+    <linearGradient id="tg-jet-top" x1="250" y1="125" x2="385" y2="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#D7F7FC"/>
+    </linearGradient>
+    <linearGradient id="tg-jet-bottom" x1="280" y1="185" x2="395" y2="245" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5CE3F0"/>
+      <stop offset="1" stop-color="#199AC4"/>
+    </linearGradient>
+
+    <!-- AI 4-point star gradient -->
+    <linearGradient id="tg-star" x1="128" y1="114" x2="206" y2="202" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.6" stop-color="#C7F7FF"/>
+      <stop offset="1" stop-color="#B9A6FF"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Squircle container -->
+  <rect x="20" y="20" width="472" height="472" rx="124" fill="url(#tg-bg)"/>
+  <rect x="20" y="20" width="472" height="472" rx="124" fill="url(#tg-ai-glow)"/>
+  <rect x="20" y="20" width="472" height="472" rx="124" fill="url(#tg-lamp-glow)"/>
+  <rect x="24" y="24" width="464" height="464" rx="120" fill="none" stroke="url(#tg-rim)" stroke-width="4"/>
+
+  <!-- Subtle tilted orbital globe arc -->
+  <ellipse cx="258" cy="264" rx="176" ry="78" transform="rotate(-28 258 264)" stroke="url(#tg-orbit)" stroke-width="5" fill="none"/>
+  <circle cx="256" cy="256" r="172" stroke="#8FE9F2" stroke-opacity="0.12" stroke-width="3" fill="none"/>
+
+  <!-- Magic genie slipstream emerging from lamp spout toward the jet -->
+  <path d="M276 300 C324 294, 344 264, 314 238 C290 218, 286 196, 312 174"
+        stroke="url(#tg-swirl)" stroke-width="14" stroke-linecap="round" fill="none" opacity="0.88"/>
+  <path d="M268 314 C346 312, 374 268, 338 228"
+        stroke="#7C5CFC" stroke-opacity="0.45" stroke-width="7" stroke-linecap="round" fill="none"/>
+
+  <!-- Stylized Genie Lamp (lower-left/center) -->
+  <!-- Handle loop -->
+  <path d="M150 302 C118 290, 114 334, 152 334" stroke="url(#tg-lamp)" stroke-width="12" stroke-linecap="round" fill="none"/>
+  <!-- Lamp body + sculpted spout -->
+  <path d="M148 308 C158 282, 186 270, 214 274 C236 277, 252 290, 274 292 C288 293, 302 284, 314 274 C306 298, 288 324, 256 338 C222 353, 174 348, 154 326 C148 320, 146 314, 148 308 Z"
+        fill="url(#tg-lamp)"/>
+  <!-- Lamp dome finial -->
+  <circle cx="204" cy="264" r="9" fill="#EAFBFF"/>
+  <!-- Lamp pedestal base -->
+  <path d="M174 352 Q208 344 242 352 L252 368 Q208 374 164 368 Z" fill="url(#tg-lamp)" opacity="0.92"/>
+  <!-- Subtle specular highlight on lamp -->
+  <path d="M168 300 C184 286, 212 284, 232 292" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="5" stroke-linecap="round" fill="none"/>
+
+  <!-- Ascending 3D Faceted Paper-Jet / Flight Wing (upper-right) -->
+  <!-- Lower shaded wing -->
+  <path d="M262 186 L396 126 L342 246 L310 206 Z" fill="url(#tg-jet-bottom)"/>
+  <!-- Inner fuselage fold shadow -->
+  <path d="M294 196 L396 126 L310 206 L306 232 Z" fill="#0F3568" fill-opacity="0.48"/>
+  <!-- Upper bright wing -->
+  <path d="M236 164 L396 126 L294 196 Z" fill="url(#tg-jet-top)"/>
+
+  <!-- Signature 4-Point AI Sparkle Star (top-left) -->
+  <path d="M166 106 C170 138, 182 150, 214 154 C182 158, 170 170, 166 202 C162 170, 150 158, 118 154 C150 150, 162 138, 166 106 Z"
+        fill="url(#tg-star)"/>
+  <!-- Companion AI stardust sparkles -->
+  <path d="M232 104 C234 116, 240 122, 252 124 C240 126, 234 132, 232 144 C230 132, 224 126, 212 124 C224 122, 230 116, 232 104 Z"
+        fill="#8FE9F2" fill-opacity="0.9"/>
+  <circle cx="116" cy="204" r="6" fill="#C4B5FD" fill-opacity="0.85"/>
+  <circle cx="384" cy="288" r="5" fill="#8FE9F2" fill-opacity="0.75"/>
+</svg>

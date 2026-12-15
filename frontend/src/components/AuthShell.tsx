@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { BrandLogo } from "@/components/BrandLogo";
 import { brand } from "@/lib/brand";
 
 export function AuthShell({
@@ -17,7 +17,7 @@ export function AuthShell({
     <main className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
       <div className="w-full max-w-md">
         <Link href="/" className="mb-8 flex justify-center" aria-label={brand.name}>
-          <Image src={brand.logo} alt={brand.name} width={200} height={50} priority className="h-11 w-auto" />
+          <BrandLogo size="lg" priority />
         </Link>
         <div className="rounded-2xl border border-border bg-surface p-7 shadow-sm">
           <h1 className="text-xl font-bold text-foreground">{title}</h1>

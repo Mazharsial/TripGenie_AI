@@ -303,7 +303,7 @@ def grounded_fallback(text: str, ctx: dict) -> str:
     intent = ctx["intent"]
     facts = ctx["facts"]
     if intent == GREETING:
-        return "Hello! I'm your Journey Junction travel assistant. Ask me about visas, flights, hotels or planning a trip."
+        return "Hello! I'm your TripGenie AI travel assistant. Ask me about visas, flights, hotels or planning a trip."
     if intent == OUT_OF_SCOPE:
         return ("I'm a travel assistant, so I can help with destinations, flights, hotels, "
                 "itineraries and visa guidance. Could you ask me something travel-related?")

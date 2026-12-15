@@ -166,7 +166,7 @@ export function HeroDemo() {
           <span className="h-2.5 w-2.5 rounded-full bg-warning/70" />
           <span className="h-2.5 w-2.5 rounded-full bg-success/70" />
           <span className="ml-3 truncate rounded-md bg-surface px-3 py-0.5 text-[10px] text-muted">
-            journeyjunction.app/dashboard
+            tripgenie.ai/dashboard
           </span>
         </div>
         {/* tabs */}

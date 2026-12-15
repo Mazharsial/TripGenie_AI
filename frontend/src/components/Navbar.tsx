@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { brand } from "@/lib/brand";
 import { useAuth } from "@/lib/auth-context";
 
@@ -93,7 +93,7 @@ export function Navbar() {
     <header className="sticky top-0 z-50 border-b border-border bg-surface/80 backdrop-blur">
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <Link href="/" className="flex items-center" aria-label={brand.name}>
-          <Image src={brand.logo} alt={brand.name} width={168} height={42} priority className="h-9 w-auto" />
+          <BrandLogo size="md" priority />
         </Link>
 
         <div className="hidden items-center gap-6 lg:flex">

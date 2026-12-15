@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.core.logging import get_logger
 from app.models.notification import Notification
 from app.models.user import User
@@ -19,7 +20,7 @@ logger = get_logger("notify")
 
 
 def _render(event: str, ctx: dict) -> str:
-    brand = "Journey Junction"
+    brand = get_settings().brand_name
     if event == "welcome":
         return f"Welcome to {brand}! Start planning smarter trips and verify your travel documents with AI."
     if event == "trip_created":
