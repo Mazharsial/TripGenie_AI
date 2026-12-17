@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "documents": {
+    "passport": {
+      "label": "Passport",
+      "tier": 1,
+      "aliases": ["passport_pk", "passport_ae", "passport_sa", "passport_other"],
+      "countries": ["PK", "AE", "SA", "*"],
+      "purposes": ["tourism", "umrah", "hajj", "business", "*"],
+      "fields": {
+        "full_name": {"type": "string", "required": true, "canonical": "name"},
+        "document_number": {"type": "string", "required": true, "canonical": "passport_number"},
+        "nationality": {"type": "string", "required": true, "canonical": "nationality"},
+        "date_of_birth": {"type": "date", "required": true, "canonical": "date_of_birth"},
+        "date_of_issue": {"type": "date", "required": false},
+        "expiry_date": {"type": "date", "required": true, "canonical": "passport_expiry"},
+        "issuing_country": {"type": "country_code", "required": true},
+        "sex": {"type": "string", "required": false},
+        "place_of_birth": {"type": "string", "required": false},
+        "mrz": {"type": "string", "required": false, "sensitive": true}
+      },
+      "rules": [
+        {"id": "mrz_td3", "validator": "mrz_td3", "verified": true, "source_url": "https://www.icao.int/publications/documents/9303_p3_cons_en.pdf", "source_urls": ["https://www.icao.int/publications/documents/9303_p3_cons_en.pdf", "https://www.icao.int/publications/documents/9303_p4_cons_en.pdf"], "description": "TD3 MRZ layout and check digit calculation per ICAO Doc 9303 Parts 3 and 4."}
+      ]
+    },
+    "cnic": {
+      "label": "Pakistan CNIC", "tier": 1,
+      "aliases": ["pk_cnic", "national_id_pk", "national_id_cnic"], "countries": ["PK"],
+      "purposes": ["*"],
+      "fields": {
+        "full_name": {"type": "string", "required": true, "canonical": "name"},
+        "document_number": {"type": "string", "required": true, "canonical": "national_id_number"},
+        "date_of_birth": {"type": "date", "required": true, "canonical": "date_of_birth"},
+        "expiry_date": {"type": "date", "required": false, "canonical": "id_expiry"}
+      },
+      "rules": [
+        {"id": "cnic_13_digits", "validator": "pattern", "field": "document_number", "pattern": "^[0-9]{13}$", "verified": true, "source_url": "https://www.nadra.gov.pk/assests/downloadsPdf/nadra-services-charter-1-0-0.pdf", "description": "NADRA describes its citizen ID number as 13 digits."},
+        {"id": "cnic_check_digit_gender", "validator": "manual_review", "verified": false, "source_url": "", "description": "Do not infer a checksum or gender from the final digit without an authoritative NADRA specification or specimen."}
+      ]
+    },
+    "emirates_id": {
+      "label": "Emirates ID", "tier": 1,
+      "aliases": ["ae_emirates_id", "national_id_ae"], "countries": ["AE"],
+      "purposes": ["*"],
+      "fields": {
+        "full_name": {"type": "string", "required": true, "canonical": "name"},
+        "document_number": {"type": "string", "required": true, "canonical": "national_id_number"},
+        "date_of_birth": {"type": "date", "required": true, "canonical": "date_of_birth"},
+        "expiry_date": {"type": "date", "required": true, "canonical": "id_expiry"}
+      },
+      "rules": [
+        {"id": "emirates_id_15_digits", "validator": "pattern", "field": "document_number", "pattern": "^[0-9]{15}$", "verified": true, "source_url": "https://u.ae/en/information-and-services/visa-and-emirates-id/emirates-id", "description": "The UAE government states the Emirates ID number has 15 digits."},
+        {"id": "emirates_id_prefix_checksum", "validator": "manual_review", "verified": false, "source_url": "", "description": "The 784 prefix and checksum algorithm need confirmation from an authoritative specification or specimen."}
+      ]
+    },
+    "saudi_national_id": {
+      "label": "Saudi National ID", "tier": 1,
+      "aliases": ["sa_national_id", "national_id_sa"], "countries": ["SA"],
+      "purposes": ["*"],
+      "fields": {
+        "full_name": {"type": "string", "required": true, "canonical": "name"},
+        "document_number": {"type": "string", "required": true, "canonical": "national_id_number"},
+        "date_of_birth": {"type": "date", "required": true, "canonical": "date_of_birth"},
+        "expiry_date": {"type": "date", "required": false, "canonical": "id_expiry"}
+      },
+      "rules": [
+        {"id": "saudi_id_length_prefix", "validator": "pattern", "field": "document_number", "pattern": "^1[0-9]{9}$", "verified": true, "source_url": "https://www.sang.gov.sa/english/EServices/E-DocumentVerificationService/Pages/default.aspx", "description": "The Saudi government verification service specifies a 10-digit ID/Iqama starting with 1 for citizens."},
+        {"id": "saudi_id_checksum", "validator": "manual_review", "verified": false, "source_url": "https://rulebook.sama.gov.sa/en/entiresection/2420", "description": "The source confirms a verification digit exists but says the formula is provided on request; do not infer it."}
+      ]
+    },
+    "iqama": {
+      "label": "Saudi Iqama", "tier": 1,
+      "aliases": ["sa_iqama", "saudi_residence_id"], "countries": ["SA"],
+      "purposes": ["*"],
+      "fields": {
+        "full_name": {"type": "string", "required": true, "canonical": "name"},
+        "document_number": {"type": "string", "required": true, "canonical": "national_id_number"},
+        "date_of_birth": {"type": "date", "required": true, "canonical": "date_of_birth"},
+        "expiry_date": {"type": "date", "required": false, "canonical": "id_expiry"}
+      },
+      "rules": [
+        {"id": "iqama_length_prefix", "validator": "pattern", "field": "document_number", "pattern": "^2[0-9]{9}$", "verified": true, "source_url": "https://www.sang.gov.sa/english/EServices/E-DocumentVerificationService/Pages/default.aspx", "description": "The Saudi government verification service specifies a 10-digit ID/Iqama starting with 2 for residents."},
+        {"id": "iqama_checksum", "validator": "manual_review", "verified": false, "source_url": "https://rulebook.sama.gov.sa/en/entiresection/2420", "description": "The source confirms a verification digit exists but says the formula is provided on request; do not infer it."}
+      ]
+    },
+    "visa": {
+      "label": "Visa or entry permit", "tier": 1,
+      "aliases": ["entry_visa", "e_visa", "sticker_visa", "residence_visa", "umrah_visa", "hajj_visa", "visa_umrah", "visa_hajj", "visa_saudi_evisa", "visa_uae_transit"],
+      "countries": ["PK", "AE", "SA", "*"], "purposes": ["tourism", "umrah", "hajj", "business", "*"],
+      "fields": {
+        "full_name": {"type": "string", "required": true, "canonical": "name"},
+        "document_number": {"type": "string", "required": true, "canonical": "visa_number"},
+        "passport_number": {"type": "string", "required": false, "canonical": "visa_passport_number"},
+        "visa_type": {"type": "string", "required": false},
+        "issuing_country": {"type": "string", "required": false},
+        "entry_type": {"type": "string", "required": false},
+        "stay_duration_hours": {"type": "integer", "required": false},
+        "valid_from": {"type": "date", "required": false, "canonical": "visa_valid_from"},
+        "expiry_date": {"type": "date", "required": true, "canonical": "visa_expiry"}
+      },
+      "rules": [
+        {"id": "visa_format", "validator": "manual_review", "verified": false, "source_url": "", "description": "Visa layouts and fields depend on issuing authority and visa type; validate against destination requirement data or a verified specimen."}
+      ]
+    },
+    "ticket": {
+      "label": "Flight ticket or itinerary", "tier": 1,
+      "aliases": ["flight_ticket", "itinerary", "eticket"], "countries": ["*"],
+      "purposes": ["*"],
+      "fields": {
+        "full_name": {"type": "string", "required": true, "canonical": "name"},
+        "pnr": {"type": "string", "required": false},
+        "flight_number": {"type": "string", "required": false},
+        "departure_airport": {"type": "string", "required": false},
+        "arrival_airport": {"type": "string", "required": false},
+        "transit_airport": {"type": "string", "required": false},
+        "departure_date": {"type": "date", "required": false, "canonical": "trip_departure"},
+        "return_date": {"type": "date", "required": false, "canonical": "trip_return"},
+        "eticket_number": {"type": "string", "required": false}
+      },
+      "rules": [
+        {"id": "ticket_number_formats", "validator": "manual_review", "verified": false, "source_url": "", "description": "PNR, flight number, airport, and e-ticket format rules need authoritative confirmation; do not reject values by guessed patterns."}
+      ]
+    },
+    "hotel_booking": {
+      "label": "Hotel booking", "tier": 1,
+      "aliases": ["hotel", "accommodation_booking"], "countries": ["*"], "purposes": ["*"],
+      "fields": {
+        "guest_name": {"type": "string", "required": true, "canonical": "name"},
+        "property_name": {"type": "string", "required": true},
+        "check_in": {"type": "date", "required": true},
+        "check_out": {"type": "date", "required": true}
+      },
+      "rules": []
+    },
+    "travel_insurance": {
+      "label": "Travel insurance certificate", "tier": 1,
+      "aliases": ["insurance", "insurance_certificate"], "countries": ["*"], "purposes": ["*"],
+      "fields": {
+        "insured_name": {"type": "string", "required": true, "canonical": "name"},
+        "policy_number": {"type": "string", "required": true},
+        "provider": {"type": "string", "required": true},
+        "coverage_start": {"type": "date", "required": true},
+        "coverage_end": {"type": "date", "required": true}
+      },
+      "rules": []
+    },
+    "vaccination_certificate": {
+      "label": "Vaccination certificate", "tier": 1,
+      "aliases": ["vaccination", "vaccine_certificate", "polio_certificate", "meningitis_certificate"],
+      "countries": ["PK", "SA", "*"], "purposes": ["hajj", "umrah", "*"],
+      "fields": {
+        "full_name": {"type": "string", "required": false, "canonical": "name"},
+        "nationality": {"type": "string", "required": false},
+        "passport_number": {"type": "string", "required": false},
+        "disease": {"type": "string", "required": true},
+        "vaccine_name": {"type": "string", "required": true},
+        "vaccination_date": {"type": "date", "required": true},
+        "trip_arrival_date": {"type": "date", "required": false},
+        "trip_departure_date": {"type": "date", "required": false},
+        "travel_purpose": {"type": "string", "required": false},
+        "certificate_number": {"type": "string", "required": false},
+        "vaccine_type": {"type": "string", "required": false},
+        "valid_until": {"type": "date", "required": false}
+      },
+      "rules": [{"id": "saudi_hajj_umrah_vaccines", "validator": "pilgrim_vaccine", "verified": true, "source_url": "https://www.moh.gov.sa/en/healthawareness/pilgrims-health/pages/default.aspx", "description": "Apply current Saudi MOH Hajj/Umrah vaccine guidance; exact season and vaccine formulation must be confirmed."}]
+    },
+    "umrah_permit": {
+      "label": "Umrah permit", "tier": 1,
+      "aliases": ["nusuk_permit", "umrah_booking_permit", "permit_umrah"],
+      "countries": ["SA"], "purposes": ["umrah"],
+      "fields": {
+        "permit_id": {"type": "string", "required": true},
+        "permit_type": {"type": "string", "required": true},
+        "status": {"type": "string", "required": true},
+        "pilgrim_name": {"type": "string", "required": true, "canonical": "name"},
+        "passport_number": {"type": "string", "required": false},
+        "nationality": {"type": "string", "required": false},
+        "visa_number": {"type": "string", "required": false},
+        "permit_date": {"type": "date", "required": true},
+        "time_slot": {"type": "string", "required": false},
+        "service_provider": {"type": "string", "required": false}
+      },
+      "rules": [{"id": "permit_status_and_date", "validator": "permit", "verified": false, "source_url": "https://www.nusuk.sa/", "description": "Check printed status and date; verify permit validity in the official Nusuk service."}]
+    },
+    "passport_photo": {
+      "label": "Passport-size photo", "tier": 1,
+      "aliases": ["photo", "passport_sized_photo"], "countries": ["*"], "purposes": ["*"],
+      "fields": {
+        "face_visible": {"type": "boolean", "required": false},
+        "background": {"type": "string", "required": false},
+        "width_px": {"type": "integer", "required": false},
+        "height_px": {"type": "integer", "required": false},
+        "blur_score": {"type": "number", "required": false}
+      },
+      "rules": [
+        {"id": "photo_dimensions_background_face_blur", "validator": "manual_review", "verified": false, "source_url": "", "description": "Photo dimensions, background, and face criteria vary by destination and application; use destination requirement data or a verified specimen."}
+      ]
+    }
+  }
+}

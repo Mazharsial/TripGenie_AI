@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, Response, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import require_permissions
@@ -13,7 +13,7 @@ from app.core.rbac import Perms
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.document import DocumentDetail, DocumentOut
-from app.services.documents import document_service
+from app.services.documents import document_service, storage
 
 router = APIRouter()
 _upload_limit = RateLimiter(max_requests=15, window_seconds=60, scope="upload")
@@ -59,6 +59,28 @@ async def get_document(
     if not document:
         raise AppError("Document not found.", code="document_not_found", status_code=404)
     return document
+
+
+@router.get("/{document_id}/file")
+async def get_document_file(
+    document_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_permissions(Perms.DOCUMENT_MANAGE)),
+):
+    """Return the owner's decrypted upload for the annotated preview only."""
+    document = await document_service.get_owned_document(db, user.id, document_id)
+    if not document or not document.file:
+        raise AppError("Document file not found.", code="document_not_found", status_code=404)
+    data = storage.load_decrypted(document.file.storage_path)
+    return Response(
+        content=data,
+        media_type=document.file.mime,
+        headers={
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff",
+            "Content-Disposition": "inline",
+        },
+    )
 
 
 @router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)

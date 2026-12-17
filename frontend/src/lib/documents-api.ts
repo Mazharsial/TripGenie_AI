@@ -8,6 +8,7 @@ export interface Finding {
   severity: "error" | "warning" | "info";
   message: string;
   suggestion: string;
+  bbox?: { x: number; y: number; width: number; height: number };
 }
 export interface ExtractedFieldOut {
   field_name: string;
@@ -70,8 +71,32 @@ async function uploadDocument(
   return data as DocumentDetail;
 }
 
+async function getDocumentFile(token: string, id: string): Promise<Blob> {
+  let resp: Response;
+  try {
+    resp = await fetch(`${apiBaseUrl}/documents/${id}/file`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+  } catch {
+    throw new ApiError("Cannot load the document preview.", "network_error", 0);
+  }
+  if (!resp.ok) {
+    const text = await resp.text();
+    let message = "Could not load the document preview.";
+    try {
+      message = JSON.parse(text)?.error?.message ?? message;
+    } catch {
+      /* response was not JSON */
+    }
+    throw new ApiError(message, "document_preview_error", resp.status);
+  }
+  return resp.blob();
+}
+
 export const documentsApi = {
   upload: uploadDocument,
+  preview: getDocumentFile,
   list: (token: string) => apiFetch<DocumentOut[]>("/documents", { token }),
   get: (token: string, id: string) => apiFetch<DocumentDetail>(`/documents/${id}`, { token }),
   remove: (token: string, id: string) =>

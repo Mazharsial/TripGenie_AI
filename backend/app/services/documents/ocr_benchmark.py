@@ -89,7 +89,7 @@ async def run() -> None:
     per_field = {f: [0, 0] for f in fields}
     for gt in SAMPLES:
         png = _render(gt)
-        extracted, conf, engine = await ocr.extract(png, "image/png", "passport")
+        extracted, conf, engine, _ = await ocr.extract(png, "image/png", "passport")
         if engine != "gemini-vision":
             print("No Gemini key configured — set GEMINI_API_KEY to run the live OCR benchmark.")
             return

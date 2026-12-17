@@ -16,11 +16,9 @@ from app.models.document import (
     ExtractedField,
 )
 from app.services import location_service
-from app.services.documents import ocr, storage, upload_security, validation
+from app.services.documents import ocr, registry, storage, upload_security, validation
 
 logger = get_logger("documents")
-
-_VALID_TYPES = {"passport", "visa", "ticket", "id", "other"}
 
 _NAT_TO_ISO2 = {
     "PAK": "PK", "PK": "PK", "PAKISTANI": "PK", "PAKISTAN": "PK",
@@ -54,8 +52,7 @@ async def upload_and_analyze(
         raise AppError(
             "Consent is required to process your document.", code="consent_required", status_code=422
         )
-    if doc_type not in _VALID_TYPES:
-        doc_type = "other"
+    doc_type = registry.resolve_type(doc_type) or ("id" if str(doc_type).casefold() == "id" else "other")
 
     mime = upload_security.validate_upload(filename, content_type, data)
 
@@ -81,16 +78,28 @@ async def upload_and_analyze(
     await session.flush()
 
     # ---- analyze ----
-    fields, confidence, engine = await ocr.extract(data, mime, doc_type)
-    findings, issues = validation.validate(doc_type, fields)
-    compliance = await _compliance(session, fields)
+    fields, confidence, engine, field_boxes = await ocr.extract(data, mime, doc_type)
+    if engine == "unavailable":
+        findings, issues = [], {}
+    else:
+        findings, issues = validation.validate(doc_type, fields)
+    for finding in findings:
+        box = field_boxes.get(finding.get("field"))
+        if box:
+            finding["bbox"] = box
+    compliance = await _compliance(session, fields) if engine != "unavailable" else {}
 
     analysis = DocumentAnalysis(
-        document_id=document.id, engine=engine, status="ok",
-        overall_confidence=confidence, summary=validation.summarize(findings),
+        document_id=document.id, engine=engine, status="error" if engine == "unavailable" else "ok",
+        overall_confidence=confidence,
+        summary=("AI document analysis could not be completed. No findings were generated."
+                 if engine == "unavailable" else validation.summarize(findings)),
         findings=findings, compliance=compliance, fields=[],
     )
-    for name in ocr.FIELDS:
+    for name in ocr.fields_for_type(doc_type):
+        # Keep the complete MRZ transient; findings preserve validation outcomes only.
+        if name == "mrz":
+            continue
         raw = fields.get(name)
         issue, suggestion = issues.get(name, ("", ""))
         analysis.fields.append(ExtractedField(
@@ -99,7 +108,7 @@ async def upload_and_analyze(
             issue=issue[:200], suggestion=suggestion[:300], confidence=confidence,
         ))
     document.analyses.append(analysis)
-    document.status = "analyzed"
+    document.status = "failed" if engine == "unavailable" else "analyzed"
     await session.flush()
     logger.info("document_analyzed", document_id=str(document.id), engine=engine,
                 findings=len(findings))

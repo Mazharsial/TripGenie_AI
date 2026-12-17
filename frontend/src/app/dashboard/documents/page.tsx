@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { Alert } from "@/components/ui/Alert";
@@ -26,19 +27,94 @@ function FindingRow({ f }: { f: Finding }) {
         <p className={`text-sm font-medium ${color}`}>
           <span className="uppercase">{f.severity}</span> · {f.message}
         </p>
-        {f.suggestion && <p className="mt-0.5 text-xs text-muted">Suggestion: {f.suggestion}</p>}
+        {f.bbox && <p className="mt-1 text-xs font-medium text-error">This field is outlined in red on the document image.</p>}
+        {f.suggestion && (
+          <div className="mt-2 rounded-lg bg-surface-muted p-3">
+            <p className="text-xs font-semibold text-foreground">Suggested correction / next step</p>
+            <p className="mt-1 text-xs text-muted">{f.suggestion}</p>
+          </div>
+        )}
       </div>
     </li>
   );
 }
 
-function AnalysisView({ a }: { a: AnalysisOut }) {
+function AnalysisView({ a, previewUrl, previewIsImage }: {
+  a: AnalysisOut;
+  previewUrl: string | null;
+  previewIsImage: boolean;
+}) {
   const errors = a.findings.filter((f) => f.severity === "error").length;
+  const boxedFindings = a.findings.filter((f) => f.bbox);
   return (
     <div className="space-y-5">
-      <Alert tone={errors ? "error" : "success"}>
+      <Alert tone={a.engine === "unavailable" ? "warning" : errors ? "error" : "success"}>
         {a.summary} <span className="opacity-70">(engine: {a.engine}, confidence {(a.overall_confidence * 100).toFixed(0)}%)</span>
       </Alert>
+
+      {a.engine === "mock" && (
+        <Alert tone="warning">
+          Demo analysis only: the AI document reader was unavailable, so these sample fields and issues
+          were not extracted from your upload. Do not use this result to make travel decisions. Try again
+          when the AI service is available.
+        </Alert>
+      )}
+
+      {a.engine === "unavailable" && (
+        <Alert tone="warning">
+          AI document analysis failed. No fields, errors, or red boxes were generated for this upload.
+          Check that the Gemini service is available, then upload the document again.
+        </Alert>
+      )}
+
+      <Alert tone="info">
+        TripGenie suggests what to check or do next; it does not edit official documents. Correct errors
+        on passports, visas, and IDs through the issuing authority, then upload the updated document.
+        If a value is present but unreadable, take a sharp, well-lit, uncropped image and verify the
+        extracted details against the original.
+      </Alert>
+
+      {previewUrl && previewIsImage && (
+        <div>
+          <h3 className="text-sm font-semibold text-foreground">Document image — flagged fields</h3>
+          <p className="mt-1 text-xs text-muted">
+            Red boxes mark locations reported by document analysis. Compare each box with the issue below.
+          </p>
+          <div className="mt-3 max-h-[70vh] overflow-auto rounded-xl border border-border bg-surface-muted p-2">
+            <div className="relative mx-auto w-fit max-w-full">
+              <Image src={previewUrl} alt="Uploaded document with issue locations highlighted" width={1000} height={1000} unoptimized className="block h-auto max-h-[65vh] max-w-full object-contain" />
+              <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+                {boxedFindings.map((f, i) => f.bbox && (
+                  <rect
+                    key={`${f.field}-${i}`}
+                    x={f.bbox.x}
+                    y={f.bbox.y}
+                    width={f.bbox.width}
+                    height={f.bbox.height}
+                    fill="rgba(220,38,38,0.10)"
+                    stroke="#dc2626"
+                    strokeWidth="4"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                ))}
+              </svg>
+            </div>
+          </div>
+          {boxedFindings.length === 0 && (
+            <p className="mt-2 text-xs text-warning">
+              No field locations were returned, so no boxes are shown. This can happen when OCR is in demo mode or a field could not be located.
+            </p>
+          )}
+        </div>
+      )}
+      {previewUrl && !previewIsImage && (
+        <div>
+          <Alert tone="warning">
+            The PDF is shown below. Red box overlays are currently supported for JPG and PNG images.
+          </Alert>
+          <iframe title="Uploaded PDF document" src={previewUrl} className="mt-3 h-[70vh] w-full rounded-xl border border-border" />
+        </div>
+      )}
 
       {a.compliance && (a.compliance as { requirement?: string }).requirement && (
         <Alert tone="info">
@@ -95,6 +171,8 @@ export default function DocumentsPage() {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<DocumentDetail | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [previewIsImage, setPreviewIsImage] = useState(false);
   const [docs, setDocs] = useState<DocumentOut[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -110,6 +188,19 @@ export default function DocumentsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    if (!previewUrl) return;
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
+
+  async function loadPreview(id: string) {
+    setPreviewUrl(null);
+    setPreviewIsImage(false);
+    const blob = await authCall((t) => documentsApi.preview(t, id));
+    setPreviewIsImage(blob.type.startsWith("image/"));
+    setPreviewUrl(URL.createObjectURL(blob));
+  }
+
   async function onUpload(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -120,6 +211,11 @@ export default function DocumentsPage() {
     try {
       const res = await authCall((t) => documentsApi.upload(t, file, docType, consent));
       setResult(res);
+      try {
+        await loadPreview(res.id);
+      } catch {
+        setError("Analysis completed, but the document preview could not be loaded.");
+      }
       setFile(null);
       if (fileRef.current) fileRef.current.value = "";
       setConsent(false);
@@ -135,15 +231,19 @@ export default function DocumentsPage() {
     setError(null);
     try {
       setResult(await authCall((t) => documentsApi.get(t, id)));
+      await loadPreview(id);
     } catch {
-      setError("Could not load that document.");
+      setError("Could not load that document or its preview.");
     }
   }
 
   async function del(id: string) {
     try {
       await authCall((t) => documentsApi.remove(t, id));
-      if (result?.id === id) setResult(null);
+      if (result?.id === id) {
+        setResult(null);
+        setPreviewUrl(null);
+      }
       await refresh();
     } catch {
       setError("Could not delete that document.");
@@ -169,10 +269,17 @@ export default function DocumentsPage() {
             onChange={(e) => setDocType(e.target.value)}
             options={[
               { value: "passport", label: "Passport" },
-              { value: "visa", label: "Visa" },
-              { value: "ticket", label: "Ticket" },
-              { value: "id", label: "ID card" },
-              { value: "other", label: "Other" },
+              { value: "cnic", label: "Pakistan CNIC" },
+              { value: "emirates_id", label: "Emirates ID" },
+              { value: "saudi_national_id", label: "Saudi National ID" },
+              { value: "iqama", label: "Saudi Iqama" },
+              { value: "visa", label: "Visa / Hajj or Umrah visa / permit" },
+              { value: "ticket", label: "Flight ticket / itinerary" },
+              { value: "hotel_booking", label: "Hotel booking" },
+              { value: "travel_insurance", label: "Travel insurance" },
+              { value: "vaccination_certificate", label: "Vaccination certificate" },
+              { value: "umrah_permit", label: "Umrah permit" },
+              { value: "passport_photo", label: "Passport-size photo" },
             ]}
           />
           <div className="space-y-1.5">
@@ -209,7 +316,7 @@ export default function DocumentsPage() {
           <h2 className="mb-4 text-lg font-semibold text-foreground">
             Results — {result.display_name}
           </h2>
-          <AnalysisView a={result.analyses[0]} />
+        <AnalysisView a={result.analyses[0]} previewUrl={previewUrl} previewIsImage={previewIsImage} />
         </section>
       )}
 

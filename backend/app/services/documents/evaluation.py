@@ -32,18 +32,18 @@ def _base() -> dict:
 
 
 def _dataset() -> list[Case]:
-    soon = (date.today() + timedelta(days=90)).isoformat()
+    near_expiry = (date.today() + timedelta(days=90)).isoformat()
     future_dob = (date.today() + timedelta(days=365)).isoformat()
     cases = [
         Case("valid passport", "passport", _base(), set()),
         Case("expired", "passport", {**_base(), "expiry_date": "2020-01-01"}, {"expired"}),
-        Case("expires soon", "passport", {**_base(), "expiry_date": soon}, {"expires_soon"}),
+        Case("no universal near-expiry threshold", "passport", {**_base(), "expiry_date": near_expiry}, set()),
         Case("missing nationality", "passport", {**_base(), "nationality": None}, {"missing_field"}),
         Case("bad dob format", "passport", {**_base(), "date_of_birth": "14/05/1990"}, {"format"}),
         Case("name with digits", "passport", {**_base(), "full_name": "JOHN D0E"}, {"format"}),
         Case("future dob", "passport", {**_base(), "date_of_birth": future_dob}, {"invalid"}),
         Case("nationality mismatch", "passport", {**_base(), "issuing_country": "FR"}, {"mismatch"}),
-        Case("bad doc number", "passport", {**_base(), "document_number": "X"}, {"format"}),
+        Case("passport number has no universal format rule", "passport", {**_base(), "document_number": "X"}, set()),
         Case("visa missing expiry", "visa",
              {"full_name": "A B", "document_number": "V123456", "expiry_date": None}, {"missing_field"}),
         Case("valid ticket", "ticket", {"full_name": "A B"}, set()),
